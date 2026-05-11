@@ -131,7 +131,7 @@
           <div class="modal-price" id="modalPrice"></div>
           <div class="modal-badges">
             <span class="badge badge-cod">COD</span>
-            <span class="badge badge-qris">QRIS</span>
+            <span class="badge badge-qris" onclick="openQRIS()" style="cursor:pointer">QRIS</span>
             <span class="badge badge-stock" id="modalStock"></span>
           </div>
           <button class="wa-btn" id="modalWABtn">
@@ -143,6 +143,37 @@
             Order via WhatsApp
           </button>
         </div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="qrisOverlay" onclick="closeQRIS()">
+      <div class="qris-modal" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeQRIS()">✕</button>
+        <div class="qris-header">Scan QRIS untuk Bayar</div>
+        <div class="qris-body">
+          <img
+            id="qrisImg"
+            src=""
+            alt="QRIS"
+            style="display: none; width: 100%; border-radius: 12px"
+          />
+          <div
+            id="qrisPlaceholder"
+            style="
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              gap: 12px;
+              padding: 2rem;
+              color: var(--mid);
+            "
+          >
+            <div style="font-size: 64px">div>
+            <p style="font-size: 14px; text-align: center">
+              QRIS belum diset.<br />Isi QRIS_IMAGE di app.js
+            </p>
+          </div>
+        </div>
+        <p class="qris-note">Didukung semua aplikasi dompet digital</p>
       </div>
     </div>
 

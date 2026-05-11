@@ -4,8 +4,9 @@
 
 const CONFIG = {
   SHEET_ID: "1LrVQljZlw6LxW1UEYeV8Ope6lO28fwU9mM0JGIZAzb0",
-  WA_NUMBER: "08212470424",
+  WA_NUMBER: "628212470424",
   SHOP_NAME: "ARR Shop",
+  QRIS_IMAGE: "images/qris.jpg",
 };
 
 // =============================================
@@ -159,7 +160,6 @@ let sliderImages = [];
 let sliderIndex = 0;
 
 function buildSlider(p) {
-  // Kumpulkan semua foto yang ada (maks 4)
   const keys = ["image_url", "image_url_2", "image_url_3", "image_url_4"];
   sliderImages = keys.map((k) => p[k] || "").filter((url) => url !== "");
 
@@ -171,7 +171,6 @@ function buildSlider(p) {
   sliderIndex = 0;
 
   if (sliderImages.length === 0) {
-    // Tidak ada foto — tampilkan emoji placeholder
     slider.classList.add("slider-single");
     const slide = document.createElement("div");
     slide.className = "slider-slide";
@@ -183,7 +182,6 @@ function buildSlider(p) {
   slider.classList.toggle("slider-single", sliderImages.length === 1);
 
   sliderImages.forEach((url, i) => {
-    // Slide
     const slide = document.createElement("div");
     slide.className = "slider-slide";
     const img = document.createElement("img");
@@ -200,7 +198,6 @@ function buildSlider(p) {
     slide.appendChild(img);
     track.appendChild(slide);
 
-    // Dot
     const dot = document.createElement("button");
     dot.className = "slider-dot" + (i === 0 ? " active" : "");
     dot.onclick = () => goToSlide(i);
@@ -213,13 +210,9 @@ function buildSlider(p) {
 function updateSlider() {
   const track = document.getElementById("sliderTrack");
   track.style.transform = `translateX(-${sliderIndex * 100}%)`;
-
-  // Update dots
   document.querySelectorAll(".slider-dot").forEach((d, i) => {
     d.classList.toggle("active", i === sliderIndex);
   });
-
-  // Update prev/next visibility
   document
     .getElementById("sliderPrev")
     .classList.toggle("hidden", sliderIndex === 0);
@@ -240,6 +233,38 @@ function goToSlide(i) {
   sliderIndex = i;
   updateSlider();
 }
+
+// =============================================
+// SWIPE SUPPORT (MOBILE)
+// =============================================
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+function initSwipe() {
+  const slider = document.getElementById("modalSlider");
+  slider.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    },
+    { passive: true },
+  );
+  slider.addEventListener(
+    "touchend",
+    (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) slideModal(1);
+        else slideModal(-1);
+      }
+    },
+    { passive: true },
+  );
+}
+
+document.addEventListener("DOMContentLoaded", initSwipe);
 
 // =============================================
 // RENDER
@@ -340,14 +365,13 @@ function renderProducts() {
 }
 
 // =============================================
-// MODAL
+// MODAL PRODUK
 // =============================================
 
 function openModal(p) {
   const available =
     String(p.available).toLowerCase() !== "false" && p.available !== false;
 
-  // Build slider
   buildSlider(p);
 
   document.getElementById("modalCat").textContent = p.category || "Produk";
@@ -378,8 +402,41 @@ function closeModal() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeModal();
+  if (e.key === "Escape") {
+    closeModal();
+    closeQRIS();
+  }
 });
+
+// =============================================
+// MODAL QRIS
+// =============================================
+
+function openQRIS() {
+  const overlay = document.getElementById("qrisOverlay");
+  const img = document.getElementById("qrisImg");
+  const placeholder = document.getElementById("qrisPlaceholder");
+
+  if (CONFIG.QRIS_IMAGE) {
+    img.src = CONFIG.QRIS_IMAGE;
+    img.style.display = "block";
+    img.style.cursor = "zoom-in";
+    img.onclick = (e) => {
+      e.stopPropagation();
+      window.open(CONFIG.QRIS_IMAGE, "_blank");
+    };
+    placeholder.style.display = "none";
+  } else {
+    img.style.display = "none";
+    placeholder.style.display = "flex";
+  }
+
+  overlay.classList.add("open");
+}
+
+function closeQRIS() {
+  document.getElementById("qrisOverlay").classList.remove("open");
+}
 
 // =============================================
 // SEARCH
@@ -402,41 +459,3 @@ async function init() {
 }
 
 init();
-
-// =============================================
-// SWIPE SUPPORT (MOBILE)
-// =============================================
-
-let touchStartX = 0;
-let touchEndX = 0;
-
-function initSwipe() {
-  const slider = document.getElementById("modalSlider");
-
-  slider.addEventListener(
-    "touchstart",
-    (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    },
-    { passive: true },
-  );
-
-  slider.addEventListener(
-    "touchend",
-    (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-
-      // Minimal swipe 50px biar ga kepicu kalau cuma tap
-      if (Math.abs(diff) > 50) {
-        if (diff > 0)
-          slideModal(1); // swipe kiri = next
-        else slideModal(-1); // swipe kanan = prev
-      }
-    },
-    { passive: true },
-  );
-}
-
-// Panggil initSwipe setelah DOM siap
-document.addEventListener("DOMContentLoaded", initSwipe);
